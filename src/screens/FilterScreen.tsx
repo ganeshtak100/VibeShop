@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import {
   FlatList,
   Pressable,
@@ -11,17 +11,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FilterScreenProps } from '../navigation/types';
-import { products } from '../data/products';
 import { categories } from '../data/categories';
-import { useProductFilters } from '../hooks/useProductFilters';
-import {
-  DEFAULT_FILTERS,
-  ProductFilterState,
-  applyProductFilters,
-  countActiveFilters,
-  getBrandCounts,
-  getPriceBounds,
-} from '../utils/productFilters';
+import { useFilterScreen } from '../hooks/useFilterScreen';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
 import { typography } from '../theme/typography';
@@ -31,6 +22,12 @@ const RATING_OPTIONS: { label: string; value: number | null }[] = [
   { label: '4.5+ ★', value: 4.5 },
   { label: '4.7+ ★', value: 4.7 },
   { label: '4.8+ ★', value: 4.8 },
+];
+
+const DISCOUNT_OPTIONS: { label: string; value: number | null }[] = [
+  { label: 'Any', value: null },
+  { label: '15%+ Off', value: 15 },
+  { label: '20%+ Off', value: 20 },
 ];
 
 const PRICE_PRESETS: {
@@ -44,80 +41,29 @@ const PRICE_PRESETS: {
 ];
 
 export function FilterScreen({ navigation }: FilterScreenProps) {
-  const { filters, setFilters } = useProductFilters();
-  const [draft, setDraft] = useState<ProductFilterState>(filters);
-  const [viewMode, setViewMode] = useState<'main' | 'brand'>('main');
-  const [brandQuery, setBrandQuery] = useState('');
-
-  const priceBounds = useMemo(() => getPriceBounds(products), []);
-  const allBrands = useMemo(() => getBrandCounts(products), []);
-
-  const filteredBrands = useMemo(() => {
-    const q = brandQuery.trim().toLowerCase();
-    if (!q) return allBrands;
-    return allBrands.filter((item) => item.brand.toLowerCase().includes(q));
-  }, [allBrands, brandQuery]);
-
-  const matchingCount = useMemo(
-    () => applyProductFilters(products, draft).length,
-    [draft]
-  );
-
-  const activeCount = useMemo(() => countActiveFilters(draft), [draft]);
-
-  const [minText, setMinText] = useState(
-    filters.minPrice !== null ? String(filters.minPrice) : ''
-  );
-  const [maxText, setMaxText] = useState(
-    filters.maxPrice !== null ? String(filters.maxPrice) : ''
-  );
-
-  const handleMinPriceChange = (text: string) => {
-    const cleaned = text.replace(/[^0-9]/g, '');
-    setMinText(cleaned);
-    setDraft((prev) => ({
-      ...prev,
-      minPrice: cleaned ? Number(cleaned) : null,
-    }));
-  };
-
-  const handleMaxPriceChange = (text: string) => {
-    const cleaned = text.replace(/[^0-9]/g, '');
-    setMaxText(cleaned);
-    setDraft((prev) => ({
-      ...prev,
-      maxPrice: cleaned ? Number(cleaned) : null,
-    }));
-  };
-
-  const handleApplyPreset = (min: number | null, max: number | null) => {
-    setMinText(min !== null ? String(min) : '');
-    setMaxText(max !== null ? String(max) : '');
-    setDraft((prev) => ({ ...prev, minPrice: min, maxPrice: max }));
-  };
-
-  const handleToggleBrand = (brand: string) => {
-    setDraft((prev) => {
-      const exists = prev.brands.includes(brand);
-      return {
-        ...prev,
-        brands: exists
-          ? prev.brands.filter((b) => b !== brand)
-          : [...prev.brands, brand],
-      };
-    });
-  };
-
-  const handleClearAll = () => {
-    setDraft(DEFAULT_FILTERS);
-    setMinText('');
-    setMaxText('');
-  };
-
-  const handleApply = () => {
-    setFilters(draft);
-    navigation.goBack();
-  };
+  const {
+    draft,
+    setDraft,
+    viewMode,
+    setViewMode,
+    brandQuery,
+    setBrandQuery,
+    minText,
+    maxText,
+    priceBounds,
+    facetCounts,
+    filteredBrands,
+    matchingCount,
+    activeCount,
+    handleMinPriceChange,
+    handleMaxPriceChange,
+    handleApplyPreset,
+    handleToggleCategory,
+    handleToggleBrand,
+    handleClearBrands,
+    handleClearAll,
+    handleApply,
+  } = useFilterScreen(() => navigation.goBack());
 
   if (viewMode === 'brand') {
     return (
@@ -193,11 +139,12 @@ export function FilterScreen({ navigation }: FilterScreenProps) {
         <View style={styles.footer}>
           <Pressable
             style={styles.clearBtn}
-            onPress={() => setDraft((prev) => ({ ...prev, brands: [] }))}
+            onPress={handleClearBrands}
             accessibilityRole="button"
           >
             <Text style={styles.clearBtnText}>
-              Clear filter{draft.brands.length > 0 ? ` (${draft.brands.length})` : ''}
+              Clear filter
+              {draft.brands.length > 0 ? ` (${draft.brands.length})` : ''}
             </Text>
           </Pressable>
           <Pressable
@@ -232,22 +179,31 @@ export function FilterScreen({ navigation }: FilterScreenProps) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Category */}
+        {/* Category (OR within group, context-aware counts) */}
         <View style={styles.card}>
           <View style={styles.cardHeaderRow}>
             <Text style={styles.cardTitle}>Category</Text>
-            <Text style={styles.cardValue}>{draft.category}</Text>
+            <Text style={styles.cardValue}>
+              {draft.categories.length === 0
+                ? 'All'
+                : `${draft.categories.length} selected`}
+            </Text>
           </View>
           <View style={styles.chipWrap}>
             {categories.map((cat) => {
-              const selected = draft.category === cat.name;
+              const selected =
+                cat.name === 'All'
+                  ? draft.categories.length === 0
+                  : draft.categories.includes(cat.name);
+              const count =
+                cat.name === 'All'
+                  ? null
+                  : (facetCounts.categories[cat.name] ?? 0);
               return (
                 <Pressable
                   key={cat.id}
                   style={[styles.chip, selected && styles.chipSelected]}
-                  onPress={() =>
-                    setDraft((prev) => ({ ...prev, category: cat.name }))
-                  }
+                  onPress={() => handleToggleCategory(cat.name)}
                 >
                   <Text
                     style={[
@@ -256,6 +212,7 @@ export function FilterScreen({ navigation }: FilterScreenProps) {
                     ]}
                   >
                     {cat.name}
+                    {count !== null ? ` (${count})` : ''}
                   </Text>
                 </Pressable>
               );
@@ -336,12 +293,14 @@ export function FilterScreen({ navigation }: FilterScreenProps) {
           </View>
         </View>
 
-        {/* Rating */}
+        {/* Rating (context-aware counts) */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Rating</Text>
           <View style={styles.chipWrap}>
             {RATING_OPTIONS.map((opt) => {
               const selected = draft.minRating === opt.value;
+              const count =
+                opt.value !== null ? (facetCounts.ratings[opt.value] ?? 0) : null;
               return (
                 <Pressable
                   key={opt.label}
@@ -357,6 +316,7 @@ export function FilterScreen({ navigation }: FilterScreenProps) {
                     ]}
                   >
                     {opt.label}
+                    {count !== null ? ` (${count})` : ''}
                   </Text>
                 </Pressable>
               );
@@ -364,13 +324,43 @@ export function FilterScreen({ navigation }: FilterScreenProps) {
           </View>
         </View>
 
-        {/* Sale & Availability */}
+        {/* Discount & Sale */}
         <View style={styles.card}>
+          <Text style={styles.cardTitle}>Discount</Text>
+          <View style={styles.chipWrap}>
+            {DISCOUNT_OPTIONS.map((opt) => {
+              const selected = draft.minDiscountPercent === opt.value;
+              return (
+                <Pressable
+                  key={opt.label}
+                  style={[styles.chip, selected && styles.chipSelected]}
+                  onPress={() =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      minDiscountPercent: opt.value,
+                    }))
+                  }
+                >
+                  <Text
+                    style={[
+                      styles.chipText,
+                      selected && styles.chipTextSelected,
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <View style={styles.divider} />
+
           <View style={styles.switchRow}>
             <View>
               <Text style={styles.cardTitle}>On Sale</Text>
               <Text style={styles.cardSubtle}>
-                Only show discounted products
+                Discounted products ({facetCounts.onSaleCount})
               </Text>
             </View>
             <Switch
@@ -388,7 +378,9 @@ export function FilterScreen({ navigation }: FilterScreenProps) {
           <View style={styles.switchRow}>
             <View>
               <Text style={styles.cardTitle}>In Stock Only</Text>
-              <Text style={styles.cardSubtle}>Hide out-of-stock items</Text>
+              <Text style={styles.cardSubtle}>
+                Available now ({facetCounts.inStockCount})
+              </Text>
             </View>
             <Switch
               value={draft.inStockOnly}

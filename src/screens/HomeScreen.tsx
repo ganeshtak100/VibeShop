@@ -1,99 +1,48 @@
-import React, { useMemo, useState } from 'react';
-import {
-  Alert,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HomeScreenProps } from '../navigation/types';
-import { products } from '../data/products';
-import { categories } from '../data/categories';
 import { SearchBar } from '../components/SearchBar';
 import { PromoBanner } from '../components/PromoBanner';
 import { CategoryList } from '../components/CategoryList';
+import { AppliedFilterChips } from '../components/AppliedFilterChips';
 import { ProductGrid } from '../components/ProductGrid';
-import { BottomTabBar, BottomTabKey } from '../components/BottomTabBar';
+import { BottomTabBar } from '../components/BottomTabBar';
 import { SortModal } from '../components/SortModal';
-import { useCart } from '../hooks/useCart';
-import { useProductFilters } from '../hooks/useProductFilters';
-import {
-  SORT_OPTIONS,
-  applyProductFilters,
-  sortProducts,
-} from '../utils/productFilters';
+import { useHomeScreen } from '../hooks/useHomeScreen';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
 import { typography } from '../theme/typography';
 import { Product } from '../types/product';
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<BottomTabKey>('Home');
-  const [sortModalVisible, setSortModalVisible] = useState(false);
-  const [wishlistedIds, setWishlistedIds] = useState<Set<string>>(
-    () => new Set(['prod-01', 'prod-12'])
-  );
-
-  const { totalItems, addToCart } = useCart();
   const {
+    listRef,
+    searchQuery,
+    setSearchQuery,
+    activeTab,
+    sortModalVisible,
+    setSortModalVisible,
+    wishlistedIds,
+    totalItems,
+    addToCart,
     filters,
     sortBy,
     activeFilterCount,
-    setCategory,
+    appliedChips,
+    activeSortLabel,
+    homeCategories,
+    visibleProducts,
+    toggleCategory,
     setSortBy,
-    resetFilters,
-  } = useProductFilters();
-
-  const homeCategories = useMemo(
-    () => categories.filter((c) => c.name !== 'All'),
-    []
-  );
-
-  const visibleProducts = useMemo(() => {
-    const filtered = applyProductFilters(products, filters, searchQuery);
-    const sorted = sortProducts(filtered, sortBy);
-    if (activeTab === 'Wishlist') {
-      return sorted.filter((item) => wishlistedIds.has(item.id));
-    }
-    return sorted;
-  }, [filters, searchQuery, sortBy, activeTab, wishlistedIds]);
-
-  const activeSortLabel = useMemo(
-    () => SORT_OPTIONS.find((opt) => opt.key === sortBy)?.label ?? 'Sort',
-    [sortBy]
-  );
+    removeChip,
+    handleToggleWishlist,
+    handleClearAll,
+    handleSelectTab,
+  } = useHomeScreen();
 
   const handleProductPress = (product: Product) => {
     navigation.navigate('ProductDetails', { productId: product.id });
-  };
-
-  const handleToggleWishlist = (productId: string) => {
-    setWishlistedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(productId)) {
-        next.delete(productId);
-      } else {
-        next.add(productId);
-      }
-      return next;
-    });
-  };
-
-  const handleSeeAll = () => {
-    setSearchQuery('');
-    resetFilters();
-    setSortBy('featured');
-    setActiveTab('Home');
-  };
-
-  const handleSelectTab = (tab: BottomTabKey) => {
-    if (tab === 'Profile') {
-      Alert.alert('Profile', 'Account profile will be available soon.');
-      return;
-    }
-    setActiveTab(tab);
   };
 
   const renderHeader = () => (
@@ -107,21 +56,27 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
         />
       </View>
 
-      <PromoBanner onPressShopNow={handleSeeAll} />
+      <AppliedFilterChips
+        chips={appliedChips}
+        onRemoveChip={removeChip}
+        onClearAll={handleClearAll}
+      />
+
+      <PromoBanner onPressShopNow={handleClearAll} />
 
       <View style={styles.sectionBlock}>
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Categories</Text>
-          {filters.category !== 'All' && (
-            <Pressable onPress={() => setCategory('All')}>
+          {filters.categories.length > 0 && (
+            <Pressable onPress={() => toggleCategory('All')}>
               <Text style={styles.seeAllText}>Reset</Text>
             </Pressable>
           )}
         </View>
         <CategoryList
           categories={homeCategories}
-          selectedCategory={filters.category}
-          onSelectCategory={setCategory}
+          selectedCategories={filters.categories}
+          onSelectCategory={toggleCategory}
         />
       </View>
 
@@ -155,7 +110,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
           </Pressable>
 
           {(activeFilterCount > 0 || searchQuery.length > 0) && (
-            <Pressable onPress={handleSeeAll} hitSlop={8}>
+            <Pressable onPress={handleClearAll} hitSlop={8}>
               <Text style={styles.seeAllText}>Clear</Text>
             </Pressable>
           )}
@@ -197,6 +152,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       </View>
 
       <ProductGrid
+        listRef={listRef}
         products={visibleProducts}
         onProductPress={handleProductPress}
         onAddToCart={addToCart}

@@ -7,6 +7,7 @@ import { typography } from '../theme/typography';
 import { ProductCard } from './ProductCard';
 
 interface ProductGridProps {
+  listRef?: React.RefObject<FlatList<Product> | null>;
   products: Product[];
   onProductPress: (product: Product) => void;
   onAddToCart?: (product: Product) => void;
@@ -16,6 +17,7 @@ interface ProductGridProps {
 }
 
 export function ProductGrid({
+  listRef,
   products,
   onProductPress,
   onAddToCart,
@@ -25,12 +27,17 @@ export function ProductGrid({
 }: ProductGridProps) {
   return (
     <FlatList
+      ref={listRef}
       data={products}
       numColumns={2}
       keyExtractor={(item) => item.id}
       columnWrapperStyle={styles.row}
       contentContainerStyle={styles.listContent}
       showsVerticalScrollIndicator={false}
+      initialNumToRender={6}
+      maxToRenderPerBatch={8}
+      windowSize={5}
+      removeClippedSubviews
       ListHeaderComponent={ListHeaderComponent}
       renderItem={({ item }) => (
         <View style={styles.cardWrapper}>
@@ -47,7 +54,7 @@ export function ProductGrid({
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyTitle}>No products found</Text>
           <Text style={styles.emptySubtitle}>
-            Try adjusting your search or selecting another category.
+            Try adjusting your search or clearing active filters.
           </Text>
         </View>
       }

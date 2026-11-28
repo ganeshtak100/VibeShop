@@ -13,7 +13,7 @@ import { typography } from '../theme/typography';
 
 interface CategoryListProps {
   categories: Category[];
-  selectedCategory: string;
+  selectedCategories: string[];
   onSelectCategory: (categoryName: string) => void;
 }
 
@@ -28,17 +28,9 @@ const CATEGORY_ICONS: Record<string, string> = {
 
 export function CategoryList({
   categories,
-  selectedCategory,
+  selectedCategories,
   onSelectCategory,
 }: CategoryListProps) {
-  const handlePress = (name: string) => {
-    if (name === selectedCategory && name !== 'All') {
-      onSelectCategory('All');
-    } else {
-      onSelectCategory(name);
-    }
-  };
-
   return (
     <FlatList
       data={categories}
@@ -47,12 +39,12 @@ export function CategoryList({
       keyExtractor={(item) => item.id}
       contentContainerStyle={styles.listContent}
       renderItem={({ item }) => {
-        const isSelected = item.name === selectedCategory;
+        const isSelected = selectedCategories.includes(item.name);
         const icon = CATEGORY_ICONS[item.name] ?? '🏷️';
 
         return (
           <Pressable
-            onPress={() => handlePress(item.name)}
+            onPress={() => onSelectCategory(item.name)}
             style={styles.itemContainer}
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}

@@ -24,6 +24,8 @@ export interface Product {
   stockQuantity: number;
   image: string;
   attributes: Record<string, string>;
+  popularity?: number;
+  createdAt?: string;
 }
 
 export interface CartItem {

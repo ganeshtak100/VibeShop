@@ -20,6 +20,8 @@ export const products: Product[] = [
       Connectivity: 'Bluetooth 5.3',
       Battery: '40 Hours',
     },
+    popularity: 72,
+    createdAt: '2026-11-01T10:00:00Z',
   },
   {
     id: 'prod-02',
@@ -40,6 +42,8 @@ export const products: Product[] = [
       Brightness: '500 ANSI Lumens',
       Weight: '1.2 kg',
     },
+    popularity: 79,
+    createdAt: '2026-11-02T10:00:00Z',
   },
   {
     id: 'prod-03',
@@ -59,6 +63,8 @@ export const products: Product[] = [
       WaterResistance: '5 ATM',
       Strap: 'Silicone',
     },
+    popularity: 86,
+    createdAt: '2026-11-03T10:00:00Z',
   },
   {
     id: 'prod-04',
@@ -79,6 +85,8 @@ export const products: Product[] = [
       Switches: 'Tactile Brown',
       Connection: 'USB-C / Bluetooth',
     },
+    popularity: 93,
+    createdAt: '2026-11-04T10:00:00Z',
   },
   {
     id: 'prod-05',
@@ -98,6 +106,8 @@ export const products: Product[] = [
       Ports: '2x USB-C, 1x USB-A',
       Color: 'Arctic White',
     },
+    popularity: 65,
+    createdAt: '2026-11-05T10:00:00Z',
   },
   {
     id: 'prod-06',
@@ -118,6 +128,8 @@ export const products: Product[] = [
       Rating: 'IPX5',
       Color: 'Graphite',
     },
+    popularity: 72,
+    createdAt: '2026-11-06T10:00:00Z',
   },
   {
     id: 'prod-07',
@@ -138,6 +150,8 @@ export const products: Product[] = [
       Fit: 'Relaxed',
       Color: 'Heather Slate',
     },
+    popularity: 79,
+    createdAt: '2026-11-07T10:00:00Z',
   },
   {
     id: 'prod-08',
@@ -157,6 +171,8 @@ export const products: Product[] = [
       Sole: 'EVA Foam',
       Color: 'Cloud White',
     },
+    popularity: 86,
+    createdAt: '2026-11-08T10:00:00Z',
   },
   {
     id: 'prod-09',
@@ -177,6 +193,8 @@ export const products: Product[] = [
       Weather: 'Water-Resistant',
       Color: 'Olive Green',
     },
+    popularity: 93,
+    createdAt: '2026-11-09T10:00:00Z',
   },
   {
     id: 'prod-10',
@@ -196,6 +214,8 @@ export const products: Product[] = [
       Fit: 'Slim Tapered',
       Color: 'Indigo Wash',
     },
+    popularity: 65,
+    createdAt: '2026-11-10T10:00:00Z',
   },
   {
     id: 'prod-11',
@@ -216,6 +236,8 @@ export const products: Product[] = [
       Neckline: 'Crewneck',
       Color: 'Oatmeal',
     },
+    popularity: 72,
+    createdAt: '2026-11-11T10:00:00Z',
   },
   {
     id: 'prod-12',
@@ -236,6 +258,8 @@ export const products: Product[] = [
       Bulb: 'E26 Warm LED Included',
       Height: '34 cm',
     },
+    popularity: 79,
+    createdAt: '2026-11-12T10:00:00Z',
   },
   {
     id: 'prod-13',
@@ -255,6 +279,8 @@ export const products: Product[] = [
       Material: '304 Stainless Steel',
       Finish: 'Matte Black',
     },
+    popularity: 86,
+    createdAt: '2026-11-13T10:00:00Z',
   },
   {
     id: 'prod-14',
@@ -275,6 +301,8 @@ export const products: Product[] = [
       Material: '100% Cotton',
       Color: 'Warm Sand',
     },
+    popularity: 93,
+    createdAt: '2026-11-14T10:00:00Z',
   },
   {
     id: 'prod-15',
@@ -294,6 +322,8 @@ export const products: Product[] = [
       NoiseLevel: '24 dB Sleep Mode',
       Coverage: '220 sq ft',
     },
+    popularity: 65,
+    createdAt: '2026-11-15T10:00:00Z',
   },
   {
     id: 'prod-16',
@@ -313,6 +343,8 @@ export const products: Product[] = [
       Quantity: 'Set of 4',
       Material: 'Stoneware',
     },
+    popularity: 72,
+    createdAt: '2026-11-16T10:00:00Z',
   },
   {
     id: 'prod-17',
@@ -333,6 +365,8 @@ export const products: Product[] = [
       LaptopFit: 'Up to 16"',
       Material: 'Recycled Ballistic Nylon',
     },
+    popularity: 79,
+    createdAt: '2026-11-17T10:00:00Z',
   },
   {
     id: 'prod-18',
@@ -352,6 +386,8 @@ export const products: Product[] = [
       Frame: 'Tortoise Acetate',
       Includes: 'Hard Case & Cloth',
     },
+    popularity: 86,
+    createdAt: '2026-11-18T10:00:00Z',
   },
   {
     id: 'prod-19',
@@ -372,6 +408,8 @@ export const products: Product[] = [
       Capacity: '6-8 Cards + Cash',
       Color: 'Chestnut Brown',
     },
+    popularity: 93,
+    createdAt: '2026-11-19T10:00:00Z',
   },
   {
     id: 'prod-20',
@@ -391,6 +429,8 @@ export const products: Product[] = [
       Material: '18/8 Stainless Steel',
       Cap: 'Leakproof Chug Lid',
     },
+    popularity: 65,
+    createdAt: '2026-11-20T10:00:00Z',
   },
   {
     id: 'prod-21',
@@ -411,6 +451,8 @@ export const products: Product[] = [
       Compatibility: '11" - 17" Laptops',
       Color: 'Space Gray',
     },
+    popularity: 72,
+    createdAt: '2026-11-21T10:00:00Z',
   },
   {
     id: 'prod-22',
@@ -430,6 +472,8 @@ export const products: Product[] = [
       Material: 'Waxed Canvas',
       Color: 'Charcoal',
     },
+    popularity: 79,
+    createdAt: '2026-11-22T10:00:00Z',
   },
   {
     id: 'prod-23',
@@ -450,6 +494,8 @@ export const products: Product[] = [
       SkinType: 'All Skin Types',
       KeyIngredient: '15% Vitamin C',
     },
+    popularity: 86,
+    createdAt: '2026-11-23T10:00:00Z',
   },
   {
     id: 'prod-24',
@@ -469,5 +515,7 @@ export const products: Product[] = [
       Finish: 'Dewy Natural',
       Weight: '10 g',
     },
+    popularity: 93,
+    createdAt: '2026-11-24T10:00:00Z',
   },
 ];
